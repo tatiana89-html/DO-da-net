@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Снеговик-словарник</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    overflow: hidden;
+    height: 100%;
+}
+
+body {
+    font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', Arial, sans-serif;
+    background-image: url('images/background.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: #1a0a3e;
+    box-shadow: inset 0 0 0 100vmax rgba(26, 10, 62, 0.45);
+    min-height: 100vh;
+    color: #fff;
+    user-select: none;
+}
+
+/* Снежинки */
+.snowflake {
+    position: fixed;
+    top: -50px;
+    animation: fall linear infinite;
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.snowflake img {
+    display: block;
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+/* Основной контейнер */
+.game-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    padding: 10px 20px 40px;
+    overflow: hidden;
+}
+
+/* Заголовок */
+h1 {
+    font-size: 2em;
+    text-align: center;
+    margin: 5px 0 10px;
+    text-shadow: 0 0 20px rgba(138, 43, 226, 0.8);
+    color: #e6e6fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.title-tree {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(144, 238, 144, 0.6));
+}
+
+/* Прогресс-бар */
+.progress-wrapper {
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 15px;
+    padding: 0 10px;
+    flex-shrink: 0;
+}
+
+.progress-bar-container {
+    position: relative;
+    width: 100%;
+    height: 45px;
+    background: rgba(75, 0, 130, 0.5);
+    border: 3px solid #9370db;
+    border-radius: 25px;
+    overflow: visible;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.progress-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #9370db, #ba55d3, #da70d6);
+    border-radius: 25px;
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 15px rgba(218, 112, 214, 0.6);
+}
+
+.progress-markers {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 12px;
+    pointer-events: none;
+}
+
+.marker {
+    width: 10px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    transition: all 0.5s;
+}
+
+.marker.passed {
+    background: #ffd700;
+    box-shadow: 0 0 8px #ffd700;
+    transform: scale(1.3);
+}
+
+.snowman-marker {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    transform: translate(-50%, -50%);
+    width: 85px;
+    height: 85px;
+    transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
+    z-index: 5;
+}
+
+.snowman-marker img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.snowman-marker.walking {
+    animation: walk 0.8s ease-in-out;
+}
+
+@keyframes walk {
+    0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+    25% { transform: translate(-50%, -55%) rotate(-8deg); }
+    75% { transform: translate(-50%, -55%) rotate(8deg); }
+}
+
+.progress-text {
+    text-align: center;
+    font-size: 1.3em;
+    margin-top: 8px;
+    color: #e6e6fa;
+    text-shadow: 0 0 10px rgba(138, 43, 226, 0.6);
+}
+
+/* Карточка с вопросом */
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px 40px;
+    border-radius: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    border: 4px solid #9370db;
+    min-width: 320px;
+    max-width: 600px;
+    width: 90%;
+    text-align: center;
+    margin: 10px 0;
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.5s ease, transform 0.5s ease, background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    flex-shrink: 1;
+}
+
+.card.show-answer {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.card.slide-out-left {
+    opacity: 0;
+    transform: translateX(-150px) scale(0.9);
+}
+
+.card.slide-in-right {
+    animation: slideInRight 0.6s ease forwards;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(150px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+.card.correct-answer {
+    animation: correctPulse 0.6s ease;
+}
+
+.card.wrong-answer {
+    animation: wrongShake 0.5s ease;
+}
+
+@keyframes correctPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-10px); }
+    40%, 80% { transform: translateX(10px); }
+}
+
+.word-display {
+    font-size: 3.5em;
+    color: #2d1b69;
+    letter-spacing: 5px;
+    margin: 20px 0;
+    font-weight: bold;
+    transition: color 0.5s ease;
+}
+
+.word-display .missing {
+    display: inline-block;
+    min-width: 40px;
+    border-bottom: 5px solid #8b008b;
+    color: #8b008b;
+    margin: 0 3px;
+}
+
+.word-frame {
+    display: inline-block;
+    padding: 20px 40px;
+    border: 4px solid #90ee90;
+    border-radius: 25px;
+    background: rgba(144, 238, 144, 0.08);
+    box-shadow: 0 0 30px rgba(144, 238, 144, 0.7),
+                0 0 60px rgba(144, 238, 144, 0.4),
+                inset 0 0 20px rgba(144, 238, 144, 0.2);
+    animation: frameAppear 0.6s ease;
+}
+
+@keyframes frameAppear {
+    0% {
+        opacity: 0;
+        transform: scale(0.7);
+        box-shadow: 0 0 0 rgba(144, 238, 144, 0);
+    }
+    60% {
+        transform: scale(1.05);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 30px rgba(144, 238, 144, 0.7),
+                    0 0 60px rgba(144, 238, 144, 0.4),
+                    inset 0 0 20px rgba(144, 238, 144, 0.2);
+    }
+}
+
+.correct-word-display {
+    font-size: 3.5em;
+    color: #ffffff;
+    letter-spacing: 5px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.correct-word-display .highlight {
+    color: #90ee90;
+    font-weight: bold;
+    text-shadow: 0 0 15px rgba(144, 238, 144, 0.8);
+}
+
+.question-text {
+    font-size: 1.6em;
+    color: #2d1b69;
+    margin: 20px 0;
+    line-height: 1.4;
+    transition: color 0.5s ease;
+}
+
+.question-text .suggested-letter {
+    display: inline-block;
+    font-size: 1.3em;
+    color: #8b008b;
+    font-weight: bold;
+    background: #fff0f5;
+    padding: 5px 15px;
+    border-radius: 15px;
+    border: 2px dashed #8b008b;
+    margin: 0 5px;
+}
+
+.feedback-message {
+    font-size: 1.5em;
+    margin: 15px 0;
+    min-height: 40px;
+    font-weight: bold;
+    transition: opacity 0.4s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.feedback-message.correct {
+    color: #228b22;
+}
+
+.feedback-message.incorrect {
+    color: #c71585;
+}
+
+.feedback-message.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.feedback-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+/* Кнопки */
+.buttons {
+    display: flex;
+    gap: 30px;
+    margin: 25px 0;
+    justify-content: center;
+    transition: opacity 0.4s ease;
+}
+
+.buttons.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.btn {
+    font-size: 1.8em;
+    padding: 18px 50px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    font-family: inherit;
+}
+
+.btn-yes {
+    background: linear-gradient(135deg, #90ee90, #32cd32);
+    color: #006400;
+}
+
+.btn-no {
+    background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+    color: #8b0000;
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Кнопка звука и слайдер громкости — оба всегда видны */
+.sound-controls {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.sound-toggle {
+    padding: 10px;
+    background: rgba(75, 0, 130, 0.8);
+    border: 3px solid #9370db;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sound-toggle:hover {
+    background: rgba(138, 43, 226, 0.9);
+    transform: scale(1.1);
+}
+
+.sound-toggle img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.volume-control {
+    background: rgba(75, 0, 130, 0.85);
+    border: 2px solid #9370db;
+    border-radius: 15px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.volume-icon {
+    font-size: 1.2em;
+    color: #e6e6fa;
+}
+
+.volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 90px;
+    height: 8px;
+    background: rgba(147, 112, 219, 0.5);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* Стартовый экран */
+.start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(75, 0, 130, 0.85);
+    padding: 15px 25px;
+    border-radius: 25px;
+    border: 4px solid #9370db;
+    max-width: 520px;
+    width: 90%;
+    margin: 10px auto;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.8s ease;
+    flex-shrink: 1;
+    max-height: calc(100vh - 140px);
+    overflow: hidden;
+}
+
+.start-screen .greeting {
+    font-size: 1.2em;
+    color: #e6e6fa;
+    margin-bottom: 8px;
+    text-align: center;
+    line-height: 1.3;
+}
+
+.start-screen .title {
+    font-size: 1.6em;
+    color: #ffd700;
+    margin-bottom: 10px;
+    text-align: center;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+.start-screen .name-label {
+    font-size: 1.1em;
+    color: #e6e6fa;
+    margin-bottom: 8px;
+}
+
+.start-screen input[type="text"] {
+    font-size: 1.3em;
+    padding: 10px 20px;
+    border: 3px solid #9370db;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #2d1b69;
+    font-family: inherit;
+    font-weight: bold;
+    text-align: center;
+    width: 80%;
+    max-width: 300px;
+    margin-bottom: 12px;
+    outline: none;
+    transition: all 0.3s;
+}
+
+.start-screen input[type="text"]:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+}
+
+.start-screen input[type="text"]::placeholder {
+    color: #9370db;
+    font-weight: normal;
+}
+
+.btn-start {
+    font-size: 1.3em;
+    padding: 10px 30px;
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #2d1b69;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5);
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-start:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.7);
+}
+
+.btn-start:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-start-tree {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.start-snowman {
+    margin: 5px 0;
+    animation: bounce 2s ease-in-out infinite;
+}
+
+.start-snowman img {
+    width: 130px;
+    height: 170px;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* Экран завершения */
+.end-screen {
+    display: none;
+    text-align: center;
+    background: rgba(75, 0, 130, 0.9);
+    padding: 25px 30px 20px;
+    border-radius: 30px;
+    border: 4px solid #9370db;
+    max-width: 600px;
+    width: 90%;
+    margin: 10px auto;
+    position: relative;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.8s ease;
+}
+
+.end-screen h2 {
+    font-size: 1.8em;
+    margin-bottom: 10px;
+    color: #ffd700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.end-confetti {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+}
+
+.end-screen p {
+    font-size: 1.2em;
+    margin: 8px 0;
+    line-height: 1.3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.end-screen .player-name {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.end-snowman-small {
+    width: 30px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.end-icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+}
+
+.btn-restart {
+    font-size: 1.3em;
+    padding: 10px 30px;
+    background: linear-gradient(135deg, #9370db, #8a2be2);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-family: inherit;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s;
+}
+
+.btn-restart:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* Подарок на итоговом экране */
+.end-bonus {
+    position: absolute;
+    top: -35px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    animation: bonusBounce 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6));
+    z-index: 5;
+}
+
+@keyframes bonusBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0) rotate(-5deg); }
+    50% { transform: translateX(-50%) translateY(-8px) rotate(5deg); }
+}
+
+/* Декоративные ёлочки */
+.deco-tree {
+    position: fixed;
+    bottom: 10px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.75;
+}
+
+.deco-tree img {
+    width: 210px;
+    height: 210px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 10px rgba(144, 238, 144, 0.4));
+}
+
+.deco-tree.left { left: 10px; }
+.deco-tree.right { right: 10px; }
+
+/* Автор идеи */
+.author-credit {
+    position: fixed;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    background: rgba(75, 0, 130, 0.75);
+    border: 2px solid #9370db;
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 0.95em;
+    color: #e6e6fa;
+    text-align: center;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+}
+
+.author-credit a {
+    color: #ffd700;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s;
+    border-bottom: 1px dashed #ffd700;
+}
+
+.author-credit a:hover {
+    color: #fff;
+    border-bottom-color: #fff;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 900px) {
+    .deco-tree img {
+        width: 140px;
+        height: 140px;
+    }
+}
+
+@media (max-width: 600px) {
+    h1 { font-size: 1.4em; }
+    .title-tree { width: 32px; height: 32px; }
+    .word-display { font-size: 2.5em; letter-spacing: 3px; }
+    .correct-word-display { font-size: 2.2em; }
+    .question-text { font-size: 1.3em; }
+    .btn { font-size: 1.4em; padding: 15px 35px; }
+    .card { padding: 20px; min-width: 280px; min-height: 250px; }
+    .snowman-marker { width: 60px; height: 60px; }
+    .progress-bar-container { height: 35px; }
+    .start-screen { padding: 10px 15px; }
+    .start-snowman img { width: 100px; height: 130px; }
+    .start-screen .greeting { font-size: 1em; }
+    .start-screen .title { font-size: 1.3em; }
+    .word-frame { padding: 12px 20px; }
+    .deco-tree img { width: 100px; height: 100px; }
+    .end-confetti { width: 35px; height: 35px; }
+    .end-bonus { width: 55px; height: 55px; top: -28px; }
+    .end-screen { padding: 20px 20px 15px; }
+    .end-screen h2 { font-size: 1.5em; }
+    .end-screen p { font-size: 1.05em; }
+    .author-credit { font-size: 0.8em; padding: 4px 12px; }
+    .volume-slider { width: 70px; }
+    .volume-control { padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="sound-controls">
+    <button class="sound-toggle" id="soundToggle">
+        <img src="images/Sound On Icon.png" alt="Звук" id="soundIcon">
+    </button>
+    <div class="volume-control">
+        <span class="volume-icon">🔈</span>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="50">
+        <span class="volume-icon">🔊</span>
+    </div>
+</div>
+
+<div class="deco-tree left"><img src="images/Christmas Tree.png" alt="Ёлка"></div>
+<div class="deco-tree right"><img src="images/Christmas Tree.png" alt="Ёлка"></div>
+
+<div class="game-container">
+    <h1>
+        <img class="title-tree" src="images/Christmas Tree.png" alt="Ёлка">
+        Снеговик-словарник
+        <img class="title-tree" src="images/Christmas Tree.png" alt="Ёлка">
+    </h1>
+
+    <!-- Стартовый экран -->
+    <div class="start-screen" id="startScreen">
+        <div class="start-snowman">
+            <img src="images/Greeting Snowman.png" alt="Снеговик">
+        </div>
+        <div class="greeting">
+            Привет! Я — Снеговик-словарник!<br>
+            Давай вместе проверим, как ты знаешь словарные слова!
+        </div>
+        <div class="title">Как тебя зовут?</div>
+        <div class="name-label">Введи своё имя:</div>
+        <input type="text" id="nameInput" placeholder="Твоё имя" maxlength="20" autocomplete="off">
+        <button class="btn-start" id="btnStart" disabled>
+            Начать игру
+            <img class="btn-start-tree" src="images/Christmas Tree.png" alt="Ёлка">
+        </button>
+    </div>
+
+    <!-- Прогресс-бар со снеговиком -->
+    <div class="progress-wrapper" id="progressWrapper" style="display: none;">
+        <div class="progress-bar-container">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-markers" id="progressMarkers"></div>
+            <div class="snowman-marker" id="snowmanMarker">
+                <img src="images/Greeting Snowman.png" alt="Снеговик">
+            </div>
+        </div>
+        <div class="progress-text" id="progressText">Слово 1 из 18</div>
+    </div>
+
+    <!-- Карточка с вопросом -->
+    <div class="card" id="card" style="display: none;">
+        <div class="word-display" id="wordDisplay"></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="feedback-message" id="feedbackMessage"></div>
+        <div class="buttons" id="buttons">
+            <button class="btn btn-yes" id="btnYes">ДА</button>
+            <button class="btn btn-no" id="btnNo">НЕТ</button>
+        </div>
+    </div>
+
+    <!-- Экран завершения -->
+    <div class="end-screen" id="endScreen">
+        <img class="end-bonus" src="images/Bonus.png" alt="Подарок">
+        <h2>
+            <img class="end-confetti" src="images/Confetti Celebration.png" alt="Праздник">
+            Игра окончена!
+            <img class="end-confetti" src="images/Confetti Celebration.png" alt="Праздник">
+        </h2>
+        <p id="endGreeting"></p>
+        <p>
+            Снеговик дошёл до финиша!
+            <img class="end-snowman-small" src="images/Greeting Snowman.png" alt="Снеговик">
+        </p>
+        <p>Твой результат: <span id="finalScore" style="color: #ffd700; font-weight: bold;">0</span> из 18</p>
+        <p id="finalMessage"></p>
+        <button class="btn-restart" id="btnRestart">Играть снова</button>
+    </div>
+</div>
+
+<!-- Автор идеи -->
+<div class="author-credit">
+    Автор идеи: <a href="https://vk.ru/repetitor_online_nachalka" target="_blank" rel="noopener">Заболотская Татьяна</a>
+</div>
+
+<script>
+// Вопросы из прошлой версии (фиксированные suggestedLetter и isCorrect)
+const baseQuestions = [
+    { word: 'аптека',     missingIndex: 0, correctLetter: 'а', suggestedLetter: 'а', isCorrect: true },
+    { word: 'береза',     missingIndex: 1, correctLetter: 'е', suggestedLetter: 'и', isCorrect: false },
+    { word: 'вокзал',     missingIndex: 1, correctLetter: 'о', suggestedLetter: 'о', isCorrect: true },
+    { word: 'огород',     missingIndex: 0, correctLetter: 'о', suggestedLetter: 'а', isCorrect: false },
+    { word: 'горизонт',   missingIndex: 1, correctLetter: 'о', suggestedLetter: 'а', isCorrect: false },
+    { word: 'дорога',     missingIndex: 1, correctLetter: 'о', suggestedLetter: 'о', isCorrect: true },
+    { word: 'завтрак',    missingIndex: 1, correctLetter: 'а', suggestedLetter: 'а', isCorrect: true },
+    { word: 'интересный', missingIndex: 0, correctLetter: 'и', suggestedLetter: 'е', isCorrect: false },
+    { word: 'капуста',    missingIndex: 1, correctLetter: 'а', suggestedLetter: 'а', isCorrect: true },
+    { word: 'коллекция',  missingIndex: 1, correctLetter: 'о', suggestedLetter: 'а', isCorrect: false },
+    { word: 'лагерь',     missingIndex: 1, correctLetter: 'а', suggestedLetter: 'а', isCorrect: true },
+    { word: 'магазин',    missingIndex: 1, correctLetter: 'а', suggestedLetter: 'о', isCorrect: false },
+    { word: 'обед',       missingIndex: 0, correctLetter: 'о', suggestedLetter: 'о', isCorrect: true },
+    { word: 'погода',     missingIndex: 1, correctLetter: 'о', suggestedLetter: 'а', isCorrect: false },
+    { word: 'растение',   missingIndex: 1, correctLetter: 'а', suggestedLetter: 'а', isCorrect: true },
+    { word: 'самолет',    missingIndex: 1, correctLetter: 'а', suggestedLetter: 'о', isCorrect: false },
+    { word: 'товарищ',    missingIndex: 1, correctLetter: 'о', suggestedLetter: 'о', isCorrect: true },
+    { word: 'урожай',     missingIndex: 0, correctLetter: 'у', suggestedLetter: 'а', isCorrect: false }
+];
+
+let questions = [];
+let currentQuestionIndex = 0;
+let score = 0;
+let playerName = '';
+let soundEnabled = true;
+let audioContext;
+let isAnimating = false;
+let gameStarted = false;
+
+// Фоновая музыка
+const bgMusic = new Audio('music/zvuk.mp3');
+bgMusic.loop = true;
+bgMusic.volume = 0.5;
+
+const startScreen = document.getElementById('startScreen');
+const nameInput = document.getElementById('nameInput');
+const btnStart = document.getElementById('btnStart');
+const progressWrapper = document.getElementById('progressWrapper');
+const card = document.getElementById('card');
+const wordDisplay = document.getElementById('wordDisplay');
+const questionText = document.getElementById('questionText');
+const feedbackMessage = document.getElementById('feedbackMessage');
+const buttons = document.getElementById('buttons');
+const btnYes = document.getElementById('btnYes');
+const btnNo = document.getElementById('btnNo');
+const progressFill = document.getElementById('progressFill');
+const snowmanMarker = document.getElementById('snowmanMarker');
+const progressText = document.getElementById('progressText');
+const progressMarkers = document.getElementById('progressMarkers');
+const endScreen = document.getElementById('endScreen');
+const endGreeting = document.getElementById('endGreeting');
+const soundIcon = document.getElementById('soundIcon');
+const soundToggle = document.getElementById('soundToggle');
+const volumeSlider = document.getElementById('volumeSlider');
+
+// Перемешивание массива (алгоритм Фишера-Йетса)
+function shuffleArray(array) {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+nameInput.addEventListener('input', () => {
+    btnStart.disabled = nameInput.value.trim().length === 0;
+});
+
+nameInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && nameInput.value.trim().length > 0) {
+        startGame();
+    }
+});
+
+function startGame() {
+    playerName = nameInput.value.trim();
+    if (playerName.length === 0) return;
+    
+    initAudio();
+    
+    // Случайный порядок слов (вопросы остаются с теми же suggestedLetter и isCorrect)
+    questions = shuffleArray(baseQuestions);
+    currentQuestionIndex = 0;
+    score = 0;
+    
+    startScreen.style.display = 'none';
+    progressWrapper.style.display = 'block';
+    card.style.display = 'flex';
+    
+    gameStarted = true;
+    createMarkers();
+    displayQuestion();
+    
+    if (soundEnabled) {
+        startMusic();
+    }
+}
+
+btnStart.addEventListener('click', startGame);
+
+function createMarkers() {
+    progressMarkers.innerHTML = '';
+    for (let i = 0; i < questions.length; i++) {
+        const marker = document.createElement('div');
+        marker.className = 'marker';
+        marker.dataset.index = i;
+        progressMarkers.appendChild(marker);
+    }
+}
+
+function updateProgress() {
+    const percentage = (currentQuestionIndex / questions.length) * 100;
+    progressFill.style.width = percentage + '%';
+    snowmanMarker.style.left = percentage + '%';
+    progressText.textContent = currentQuestionIndex < questions.length 
+        ? `Слово ${currentQuestionIndex + 1} из ${questions.length}`
+        : `Готово! Результат: ${score} из ${questions.length}`;
+    
+    const markers = document.querySelectorAll('.marker');
+    markers.forEach((marker, idx) => {
+        marker.classList.toggle('passed', idx < currentQuestionIndex);
+    });
+    
+    snowmanMarker.classList.remove('walking');
+    void snowmanMarker.offsetWidth;
+    snowmanMarker.classList.add('walking');
+}
+
+function initAudio() {
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function playNote(frequency, duration, type = 'sine') {
+    if (!audioContext) return;
+    
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
+function playCorrectSound() {
+    if (!soundEnabled) return;
+    playNote(523.25, 0.1);
+    setTimeout(() => playNote(659.25, 0.1), 100);
+    setTimeout(() => playNote(783.99, 0.2), 200);
+}
+
+function playIncorrectSound() {
+    if (!soundEnabled) return;
+    playNote(200, 0.3, 'sawtooth');
+}
+
+function startMusic() {
+    if (!soundEnabled) return;
+    bgMusic.currentTime = 0;
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+        playPromise.catch(() => {});
+    }
+}
+
+function stopMusic() {
+    bgMusic.pause();
+    bgMusic.currentTime = 0;
+}
+
+function createSnowflakes() {
+    const snowflakeImages = [
+        'images/Decorative Snowflake.png',
+        'images/Decorative Snowflake.png',
+        'images/Decorative Snowflake.png',
+        'images/Background Sparkles.png'
+    ];
+    const sizes = [24, 32, 40, 48];
+    
+    for (let i = 0; i < 35; i++) {
+        const snowflake = document.createElement('div');
+        snowflake.className = 'snowflake';
+        
+        const img = document.createElement('img');
+        img.src = snowflakeImages[Math.floor(Math.random() * snowflakeImages.length)];
+        img.alt = '';
+        const size = sizes[Math.floor(Math.random() * sizes.length)];
+        img.style.width = size + 'px';
+        img.style.height = size + 'px';
+        img.style.objectFit = 'contain';
+        
+        snowflake.appendChild(img);
+        snowflake.style.left = Math.random() * 100 + '%';
+        snowflake.style.animationDuration = (Math.random() * 6 + 6) + 's';
+        snowflake.style.animationDelay = Math.random() * 8 + 's';
+        snowflake.style.opacity = (Math.random() * 0.5 + 0.4).toFixed(2);
+        
+        document.body.appendChild(snowflake);
+    }
+}
+
+function displayQuestion() {
+    const q = questions[currentQuestionIndex];
+    
+    let wordHtml = '';
+    for (let i = 0; i < q.word.length; i++) {
+        if (i === q.missingIndex) {
+            wordHtml += '<span class="missing">?</span>';
+        } else {
+            wordHtml += q.word[i];
+        }
+    }
+    wordDisplay.innerHTML = wordHtml;
+    
+    questionText.innerHTML = `Пропущена безударная гласная <span class="suggested-letter">${q.suggestedLetter.toUpperCase()}</span>?`;
+    
+    feedbackMessage.textContent = '';
+    feedbackMessage.className = 'feedback-message';
+    
+    buttons.classList.remove('hidden');
+    feedbackMessage.classList.remove('hidden');
+    
+    card.classList.remove('show-answer');
+    
+    btnYes.disabled = false;
+    btnNo.disabled = false;
+    
+    updateProgress();
+}
+
+function animateCardChange(callback) {
+    if (isAnimating) return;
+    isAnimating = true;
+    
+    card.classList.add('slide-out-left');
+    
+    setTimeout(() => {
+        callback();
+        card.classList.remove('slide-out-left');
+        card.classList.add('slide-in-right');
+        
+        setTimeout(() => {
+            card.classList.remove('slide-in-right');
+            isAnimating = false;
+        }, 600);
+    }, 500);
+}
+
+function checkAnswer(userSaidYes) {
+    if (isAnimating) return;
+    
+    const q = questions[currentQuestionIndex];
+    const userAnsweredCorrectly = (userSaidYes === q.isCorrect);
+    
+    btnYes.disabled = true;
+    btnNo.disabled = true;
+    
+    if (userAnsweredCorrectly) {
+        score++;
+        feedbackMessage.innerHTML = '<img class="feedback-icon" src="images/Correct Checkmark.png" alt="Верно"> Правильно! Молодец!';
+        feedbackMessage.className = 'feedback-message correct';
+        card.classList.add('correct-answer');
+        playCorrectSound();
+    } else {
+        const errorText = userSaidYes 
+            ? 'Ошибка! Эта буква не подходит.'
+            : 'Ошибка! Эта буква как раз подходит.';
+        feedbackMessage.innerHTML = '<img class="feedback-icon" src="images/Wrong Cross.png" alt="Ошибка"> ' + errorText;
+        feedbackMessage.className = 'feedback-message incorrect';
+        card.classList.add('wrong-answer');
+        playIncorrectSound();
+    }
+    
+    setTimeout(() => {
+        let correctWordHtml = '';
+        for (let i = 0; i < q.word.length; i++) {
+            if (i === q.missingIndex) {
+                correctWordHtml += `<span class="highlight">${q.word[i]}</span>`;
+            } else {
+                correctWordHtml += q.word[i];
+            }
+        }
+        wordDisplay.innerHTML = `<div class="word-frame"><div class="correct-word-display">${correctWordHtml}</div></div>`;
+        questionText.innerHTML = '';
+        
+        feedbackMessage.classList.add('hidden');
+        buttons.classList.add('hidden');
+        
+        card.classList.add('show-answer');
+    }, 800);
+    
+    setTimeout(() => {
+        card.classList.remove('correct-answer', 'wrong-answer');
+        currentQuestionIndex++;
+        
+        if (currentQuestionIndex >= questions.length) {
+            showEndScreen();
+        } else {
+            animateCardChange(() => {
+                displayQuestion();
+            });
+        }
+    }, 2500);
+}
+
+function showEndScreen() {
+    card.style.display = 'none';
+    progressWrapper.style.display = 'none';
+    endScreen.style.display = 'block';
+    
+    document.getElementById('finalScore').textContent = score;
+    
+    endGreeting.innerHTML = `Привет, <span class="player-name">${playerName}</span>! <img class="end-snowman-small" src="images/Greeting Snowman.png" alt="Снеговик"><br>Я — Снеговик-словарник, и я рад, что мы поиграли вместе!`;
+    
+    const finalMessage = document.getElementById('finalMessage');
+    const percentage = (score / questions.length) * 100;
+    
+    if (percentage === 100) {
+        finalMessage.innerHTML = '<img class="end-icon" src="images/Golden Star.png" alt="Звезда"> <span class="player-name">' + playerName + '</span>, ты настоящий знаток! Все слова правильные! <img class="end-icon" src="images/Golden Star.png" alt="Звезда">';
+    } else if (percentage >= 80) {
+        finalMessage.innerHTML = '<img class="end-icon" src="images/Thumbs Up.png" alt="Молодец"> Отличная работа, <span class="player-name">' + playerName + '</span>! Так держать!';
+    } else if (percentage >= 60) {
+        finalMessage.innerHTML = '<img class="end-icon" src="images/Study Books.png" alt="Учёба"> Хороший результат, <span class="player-name">' + playerName + '</span>! Продолжай учиться!';
+    } else {
+        finalMessage.innerHTML = '<img class="end-icon" src="images/Motivation Fist.png" alt="Сила"> Не сдавайся, <span class="player-name">' + playerName + '</span>! Попробуй ещё раз, и у тебя всё получится!';
+    }
+    
+    stopMusic();
+}
+
+function restartGame() {
+    currentQuestionIndex = 0;
+    score = 0;
+    
+    // При перезапуске — снова случайный порядок слов
+    questions = shuffleArray(baseQuestions);
+    
+    card.style.display = 'flex';
+    progressWrapper.style.display = 'block';
+    endScreen.style.display = 'none';
+    
+    displayQuestion();
+    
+    if (soundEnabled) {
+        startMusic();
+    }
+}
+
+btnYes.addEventListener('click', () => {
+    initAudio();
+    checkAnswer(true);
+});
+
+btnNo.addEventListener('click', () => {
+    initAudio();
+    checkAnswer(false);
+});
+
+document.getElementById('btnRestart').addEventListener('click', restartGame);
+
+// Кнопка звука — только вкл/выкл
+soundToggle.addEventListener('click', () => {
+    initAudio();
+    soundEnabled = !soundEnabled;
+    soundIcon.src = soundEnabled ? 'images/Sound On Icon.png' : 'images/Sound Off Icon.png';
+    
+    if (soundEnabled && gameStarted) {
+        startMusic();
+    } else {
+        stopMusic();
+    }
+});
+
+// Слайдер громкости — всегда виден, управляет громкостью музыки
+volumeSlider.addEventListener('input', (e) => {
+    const volume = e.target.value / 100;
+    bgMusic.volume = volume;
+});
+
+createSnowflakes();
+nameInput.focus();
+
+document.addEventListener('click', function initMusic() {
+    initAudio();
+    document.removeEventListener('click', initMusic);
+}, { once: true });
+</script>
+
+</body>
+</html>
